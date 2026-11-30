@@ -15,6 +15,7 @@ import view.ReporteStockBajo;
 import view.RubroForm;
 
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -27,8 +28,8 @@ public class MenuPrincipal extends JFrame {
     public MenuPrincipal() {
         super("SOFT.GS - Software de Gestión de Stock");
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        setMinimumSize(new Dimension(650, 620));
-        setSize(670, 680);
+        setMinimumSize(new Dimension(560, 620));
+        setSize(580, 680);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(12, 12));
         add(encabezado(), BorderLayout.NORTH);
@@ -110,45 +111,40 @@ public class MenuPrincipal extends JFrame {
         // Grilla de secciones: dos columnas.
         JPanel grilla = new JPanel(new GridLayout(0, 2, 10, 10));
 
-        grilla.add(contenedorTarjeta(tarjeta("Rubros", "Administrar categorías de artículos", () -> new RubroForm().setVisible(true))));
-        grilla.add(contenedorTarjeta(tarjeta("Proveedores", "Registrar y consultar proveedores", () -> new ProveedorForm().setVisible(true))));
-        grilla.add(contenedorTarjeta(tarjeta("Clientes", "Registrar y consultar clientes", () -> new ClienteForm().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Rubros", "Administrar categorías<br>de artículos", () -> new RubroForm().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Proveedores", "Registrar y consultar<br>proveedores", () -> new ProveedorForm().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Clientes", "Registrar y consultar<br>clientes", () -> new ClienteForm().setVisible(true))));
         grilla.add(contenedorTarjeta(tarjeta("Artículos", "Altas, modificaciones<br>y control del inventario", () -> new ArticuloList().setVisible(true))));
-        grilla.add(contenedorTarjeta(tarjeta("Compras", "Registrar ingresos de mercadería", () -> new CompraForm().setVisible(true))));
-        grilla.add(contenedorTarjeta(tarjeta("Facturación", "Crear, emitir, anular e imprimir facturas", () -> new FacturaForm().setVisible(true))));
-        grilla.add(contenedorTarjeta(tarjeta("Stock bajo y reportes", "Consultar mínimos, compras y ventas por fecha", () -> new ReporteStockBajo().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Compras", "Registrar ingresos<br>de mercadería", () -> new CompraForm().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Facturación", "Crear, emitir, anular<br>e imprimir facturas", () -> new FacturaForm().setVisible(true))));
+        grilla.add(contenedorTarjeta(tarjeta("Stock bajo y reportes", "Consultar mínimos,<br>compras y ventas<br>por fecha", () -> new ReporteStockBajo().setVisible(true))));
 
-        // No establecer un tamaño fijo para la grilla.
-        // El JScrollPane permitirá desplazarse por todas las tarjetas.
-        JScrollPane scroll = new JScrollPane(grilla);
-        scroll.setBorder(null);
-        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        contenedor.add(grilla, BorderLayout.CENTER);
 
         contenedor.add(titulo, BorderLayout.NORTH);
-        contenedor.add(scroll, BorderLayout.CENTER);
-
         return contenedor;
-        
     }
-
 
     private JPanel tarjeta(String titulo, String descripcion, Runnable accion) {
 
+        // Panel principal de la tarjeta.
         JPanel tarjeta = new JPanel(new BorderLayout(6, 3));
 
-        // Borde exterior y márgenes internos.
         tarjeta.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(205, 213, 222)),
-                BorderFactory.createEmptyBorder(5, 9, 5, 9)));
-
-        // Panel izquierdo: título y descripción.
+                BorderFactory.createEmptyBorder(8, 9, 8, 9)));
+        
+        // Guardar el borde original para recuperarlo al retirar el cursor.
+        Border bordeNormal = tarjeta.getBorder();
+        
+        // Panel que contiene el título y la descripción.
         JPanel informacion = new JPanel(new BorderLayout(3, 3));
+        informacion.setOpaque(false);
 
         JLabel nombre = new JLabel(titulo);
         nombre.setFont(nombre.getFont().deriveFont(Font.BOLD, 13f));
 
-        JLabel texto = new JLabel("<html><body style='width:170px'>" + descripcion + "</body></html>");
+        JLabel texto = new JLabel("<html><body style='width:175px'>" + descripcion + "</body></html>");
 
         texto.setForeground(new Color(85, 85, 85));
         texto.setFont(texto.getFont().deriveFont(10f));
@@ -156,22 +152,20 @@ public class MenuPrincipal extends JFrame {
         informacion.add(nombre, BorderLayout.NORTH);
         informacion.add(texto, BorderLayout.CENTER);
 
-        JButton abrir = UiSupport.boton("Abrir");
-
-        abrir.setPreferredSize(new Dimension(70, 38));
-        abrir.setMinimumSize(new Dimension(70, 38));
-
-        abrir.addActionListener(e -> {
-            if (accion != null) {
-                accion.run();
-            }
-        });
-
         tarjeta.add(informacion, BorderLayout.CENTER);
-        tarjeta.add(abrir, BorderLayout.EAST);
 
-        // Todas las tarjetas tendrán las mismas dimensiones.
-        Dimension tamano = new Dimension(270, 78);
+        // Indica visualmente que toda la tarjeta es interactiva.
+        tarjeta.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        tarjeta.setToolTipText("Ingresar a " + titulo);
+
+        // Permite ejecutar la acción haciendo clic en cualquier parte.
+        agregarClickRecursivo(tarjeta, accion);
+        
+        // Configurar el resaltado visual al pasar el cursor.
+        configurarHover(tarjeta, tarjeta, bordeNormal, new int[]{0});
+
+        // Dimensiones uniformes de las tarjetas.
+        Dimension tamano = new Dimension(215, 74);
 
         tarjeta.setPreferredSize(tamano);
         tarjeta.setMinimumSize(tamano);
@@ -190,7 +184,64 @@ public class MenuPrincipal extends JFrame {
 
         return contenedor;
     }
+    
+    private void agregarClickRecursivo(Component componente, Runnable accion) {
 
+        // Cada componente de la tarjeta responde al clic del mouse.
+        componente.addMouseListener(new java.awt.event.MouseAdapter() {
+
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (accion != null) {
+                    accion.run();
+                }
+            }
+        });
+
+        componente.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // También se agregan los eventos a los componentes internos.
+        if (componente instanceof Container) {
+            for (Component hijo : ((Container) componente).getComponents()) {
+                agregarClickRecursivo(hijo, accion);
+            }
+        }
+    }
+    
+    
+    private void configurarHover(Component componente, JPanel tarjeta, Border bordeNormal, int[] cantidadDentro) {
+
+        componente.addMouseListener(new java.awt.event.MouseAdapter() {
+
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                cantidadDentro[0]++;
+
+                // Resaltar el borde cuando el cursor entra en la tarjeta.
+                tarjeta.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(45, 75, 110), 1),
+                        BorderFactory.createEmptyBorder(8, 9, 8, 9)));
+            }
+
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                cantidadDentro[0]--;
+
+                // Recuperar el borde original cuando el cursor sale.
+                if (cantidadDentro[0] <= 0) {
+                    cantidadDentro[0] = 0;
+                    tarjeta.setBorder(bordeNormal);
+                }
+            }
+        });
+
+        // Aplicar el mismo comportamiento a los componentes internos.
+        if (componente instanceof Container) {
+            for (Component hijo : ((Container) componente).getComponents()) {
+                configurarHover(hijo, tarjeta, bordeNormal, cantidadDentro);
+            }
+        }
+    }
     
     private JComponent pie() {
         JPanel p = new JPanel(new BorderLayout());
